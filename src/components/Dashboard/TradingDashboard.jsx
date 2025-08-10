@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useMarketData } from '../../hooks/useMarketData';
 import { usePredictions } from '../../hooks/usePredictions';
 import { useAlerts } from '../../hooks/useAlerts';
@@ -10,11 +10,52 @@ import RiskManagementPanel from '../Trading/RiskManagementPanel';
 import WatchlistPanel from '../Watchlist/WatchlistPanel';
 import AlertsPanel from '../Alerts/AlertsPanel';
 import BacktestingPanel from '../Backtesting/BacktestingPanel';
-
+import AIInsightPanel from '../AI/AIInsightPanel';
 const TradingDashboard = () => {
   const { data, isLoading } = useMarketData();
   const { currentPrediction, confidence, riskMetrics, isGenerating } = usePredictions();
   useAlerts(); // Initialize alert monitoring
+
+  // Start of AI Insight integration
+const [suggestion, setSuggestion] = useState("AI insight will appear here...");
+const [isFetchingSuggestion, setIsFetchingSuggestion] = useState(false);
+
+useEffect(() => {
+  if (currentPrediction && confidence > 0) {
+    setIsFetchingSuggestion(true);
+
+    const predictionData = {
+      ticker: "AAPL",
+      current_price: currentPrice,
+      predicted_price_5min: currentPrediction.price,
+      confidence_score: confidence,
+      sentiment: "Positive"
+    };
+
+    const fetchSuggestion = async () => {
+      const backendUrl = "http://127.0.0.1:8000";
+      try {
+        const response = await fetch(`${backendUrl}/generate-suggestion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(predictionData),
+        });
+        const result = await response.json();
+        if (result.suggestion) {
+          setSuggestion(result.suggestion);
+        }
+      } catch (error) {
+        console.error("Failed to fetch suggestion:", error);
+        setSuggestion("Could not retrieve AI insight at this time.");
+      } finally {
+        setIsFetchingSuggestion(false);
+      }
+    };
+
+    fetchSuggestion();
+  }
+}, [currentPrediction, confidence]);
+  // End of AI Insight integration
 
   // Request notification permission
   useEffect(() => {
@@ -78,6 +119,10 @@ const TradingDashboard = () => {
             <RiskManagementPanel
               riskMetrics={riskMetrics}
               currentPrice={currentPrice}
+            />
+            <AIInsightPanel 
+              suggestion={suggestion} 
+              isLoading={isFetchingSuggestion} 
             />
           </div>
         </div>
