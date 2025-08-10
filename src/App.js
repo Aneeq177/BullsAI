@@ -1,11 +1,16 @@
 import React from 'react';
-import TradingDashboard from './components/Dashboard/TradingDashboard';
-import './App.css';
+import { Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/LandingPage/TradingDashboard';
+import HowItWorksPage from './pages/HowItWorksPage';
 
 function App() {
   return (
-    <div className="App bg-trading-dark min-h-screen">
-      <TradingDashboard />
+    <div>
+      {/* This is correct because the BrowserRouter is in index.js */}
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
+      </Routes>
     </div>
   );
 }
